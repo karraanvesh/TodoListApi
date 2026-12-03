@@ -1,6 +1,8 @@
 const express = require('express');
 const serverConfig = require("./config/server.config.js");
 const sequelize = require("./db/models/sequelize.js");
+const User = require("./db/models/user.js");
+const Task = require("./db/models/task.js");
 
 const app = express();
 
@@ -14,6 +16,18 @@ app.listen(serverConfig.PORT , async () => {
     try {
         await sequelize.authenticate();
         console.log("Successfully connected to the database");
+
+        const userId = 1;
+        const user = await User.findByPk(userId);
+
+        if(!user) {
+            throw new Error("Not Found Error");
+        }
+        
+        await user.destroy();
+
+        console.log(`User with id:  ${userId} has been deleted successfully : `);
+
     } catch (error) {
         console.log(`Unable to connect to the database` , error); 
     }
