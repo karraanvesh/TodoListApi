@@ -1,5 +1,5 @@
-import { Sequelize } from "sequelize";
-import { dbConfig } from "./../../config/server.config.js";
+const { Sequelize } = require("sequelize");
+const { dbConfig } = require("./../../config/server.config.js");
 
 const sequelize = new Sequelize(dbConfig.DB_NAME, 
     dbConfig.DB_USER,
@@ -11,4 +11,4 @@ const sequelize = new Sequelize(dbConfig.DB_NAME,
     }
 );
 
-export default sequelize;
+module.exports = sequelize;

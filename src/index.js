@@ -1,6 +1,6 @@
-import express from 'express';
-import serverConfig from './config/server.config.js';
-import sequelize from './db/models/sequelize.js';
+const express = require('express');
+const serverConfig = require("./config/server.config.js");
+const sequelize = require("./db/models/sequelize.js");
 
 const app = express();
 
