@@ -6,6 +6,8 @@ function loadEnv() {
 
     // loads the environment variables from .env file into the process.env
     dotenv.config();
+
+    console.log(process.env.PORT);
 }
 
 loadEnv();
@@ -21,7 +23,12 @@ const dbConfig = {
     DB_HOST : process.env.DB_HOST || 'localhost'
 };
 
+const authConfig = {
+    saltRounds : Number(process.env.SALT_ROUNDS) || 12
+};
+
 module.exports = {
     serverConfig,
-    dbConfig
+    dbConfig,
+    authConfig
 };

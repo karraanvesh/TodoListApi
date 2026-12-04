@@ -5,9 +5,9 @@ class Task extends Model{
 
     static associate(models) {
         Task.belongsTo(models.User , {
-            foreignKey: 'userId',
-            onDelete  : 'CASCADE',
-            onUpdate: 'CASCADE'
+            foreignKey : 'userId',
+            onDelete   : 'CASCADE',
+            onUpdate   : 'CASCADE'
         });
     }
 }
