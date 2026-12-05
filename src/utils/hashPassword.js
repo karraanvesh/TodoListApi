@@ -13,4 +13,6 @@ async function hashPassword(plainPassword) {
     }
 }
 
-module.exports = hashPassword;
+module.exports = {
+    hashPassword
+}

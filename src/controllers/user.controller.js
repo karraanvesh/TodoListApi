@@ -1,4 +1,4 @@
-const {signupService} = require("../services/user.service.js");
+const {signupService , signinService} = require("../services/user.service.js");
 
 async function signupHandler(req , res) {
 
@@ -21,6 +21,30 @@ async function signupHandler(req , res) {
     
 }
 
+async function signinHandler(req , res) {
+    const email = req.body.email;
+    const password = req.body.password;
+
+    const token = await signinService(email , password);
+
+    if(!token) {
+
+        res.status(400).json({
+            message : "Invalid user credentials",
+            data    : null,
+            success : false
+        })
+
+    } else {
+        res.status(201).json({
+            message : "JWT Token created successfully",
+            data    : token,
+            success : true
+        });
+    }
+}
+
 module.exports = {
-    signupHandler
+    signupHandler,
+    signinHandler
 };

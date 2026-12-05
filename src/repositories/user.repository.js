@@ -18,6 +18,26 @@ async function signup(userDetails) {
     }
 }
 
+async function getUserByEmail(emailId) {
+    try {
+
+        const user = await User.findOne({
+            where : {
+                email : emailId
+            }
+        });
+
+        if(!user) {
+            throw new Error("Not Found Error");
+        }
+
+        return user;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
 module.exports = {
-    signup
+    signup,
+    getUserByEmail
 };
