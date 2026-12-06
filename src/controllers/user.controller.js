@@ -1,6 +1,15 @@
+const { validateRequestBody } = require("../middlewares/validateRequestBody.js");
 const {signupService , signinService} = require("../services/user.service.js");
 
 async function signupHandler(req , res) {
+
+    if(!validateRequestBody(req)) {
+        res.status(400).json({
+            message : "Bad request error , Please provide email and password",
+            data : null,
+            success : false
+        });
+    }
 
     const user = await signupService(req.body);
 
@@ -22,6 +31,15 @@ async function signupHandler(req , res) {
 }
 
 async function signinHandler(req , res) {
+
+    if(!validateRequestBody(req)) {
+        res.status(400).json({
+            message : "Bad request error , Please provide email and password",
+            data : null,
+            success : false
+        });
+    }
+
     const email = req.body.email;
     const password = req.body.password;
 
