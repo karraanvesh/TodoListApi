@@ -1,5 +1,5 @@
 const express = require('express');
-const { createTaskHandler, getTasksHandler, updateTaskByIdHandler, deleteTaskByIdHandler, getTaskByIdHandler } = require('../../controllers/task.controller.js');
+const { createTaskHandler, getTasksHandler, updateTaskByIdHandler, deleteTaskByIdHandler, getTaskByIdHandler, getTasksByFilterHandler } = require('../../controllers/task.controller.js');
 
 const taskRouter = express.Router();
 
@@ -9,7 +9,9 @@ taskRouter.patch('/:id' , updateTaskByIdHandler);
 
 taskRouter.get('/:id' , getTaskByIdHandler);
 
-taskRouter.get('/' , getTasksHandler);
+// taskRouter.get('/' , getTasksHandler);
+
+taskRouter.get('/' , getTasksByFilterHandler);
 
 taskRouter.delete('/:id' , deleteTaskByIdHandler);
 

@@ -2,7 +2,8 @@ const { createTaskService,
     getTasksService,
     getTaskByIdService,
     updateTaskByIdService,
-    deleteTaskByIdService  } = require("../services/task.service.js");
+    deleteTaskByIdService,  
+    getTasksByFilterService} = require("../services/task.service.js");
 
 async function createTaskHandler(req , res) {
 
@@ -108,10 +109,44 @@ async function deleteTaskByIdHandler(req , res) {
     }
 }
 
+async function getTasksByFilterHandler(req , res) {
+    const token = req.headers.token;
+    const page = Number(req.query.page);
+    const limit = Number(req.query.limit);
+
+    console.log("query params : " , req.query);
+
+    const tasks = await getTasksByFilterService(token , page , limit);
+
+    if(!tasks) {
+        res.status(401).json({
+            message : "Unauthorized error",
+            data : null,
+            success : false
+        });
+    } else {
+
+        if(tasks.length == 0) {
+            res.status(200).json({
+                message : `No tasks to display`,
+                data : tasks,
+                success : true
+            })
+        }
+
+        res.status(200).json({
+            message : `Tasks fetched successfully`,
+            data : tasks,
+            success : true
+        });
+    }
+}
+
 module.exports = {
     createTaskHandler,
     getTasksHandler,
     getTaskByIdHandler,
     updateTaskByIdHandler,
-    deleteTaskByIdHandler
+    deleteTaskByIdHandler,
+    getTasksByFilterHandler
 }

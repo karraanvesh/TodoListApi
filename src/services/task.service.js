@@ -1,4 +1,4 @@
-const { createTask, getTasks, getTaskById, updateTaskById, deleteTaskById } = require("../repositories/task.repository.js");
+const { createTask, getTasks, getTaskById, updateTaskById, deleteTaskById, getTasksByFilter } = require("../repositories/task.repository.js");
 const jwt = require('jsonwebtoken');
 const { authConfig } = require("../config/server.config.js");
 const { getUserByEmail } = require("../repositories/user.repository.js");
@@ -139,10 +139,28 @@ async function deleteTaskByIdService(token , id) {
     }
 }
 
+async function getTasksByFilterService(token , page , limit){
+    try {
+
+        const isAuthenticated = await verifyToken(token , null);
+
+        if(!isAuthenticated) {
+            throw new Error("Unauthorized error");
+        }
+
+        const tasks = await getTasksByFilter(page , limit);
+
+        return tasks;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
 module.exports = {
     createTaskService,
     getTasksService,
     getTaskByIdService,
     updateTaskByIdService,
-    deleteTaskByIdService
+    deleteTaskByIdService,
+    getTasksByFilterService
 }

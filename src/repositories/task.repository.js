@@ -81,10 +81,23 @@ async function deleteTaskById(id) {
     }
 }
 
+async function getTasksByFilter(page , limit) {
+    try {
+        let rowIndex = ((page - 1) * limit);
+
+        const tasks = await Task.findAll({offset : rowIndex  , limit : limit});
+
+        return tasks;
+     } catch (error) {
+        console.log(error);
+    }
+}
+
 module.exports = {
     createTask,
     getTasks,
     getTaskById,
     updateTaskById,
-    deleteTaskById
+    deleteTaskById,
+    getTasksByFilter
 };
