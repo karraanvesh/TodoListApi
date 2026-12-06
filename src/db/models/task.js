@@ -44,4 +44,6 @@ Task.init({
     timestamps: true
 });
 
-module.exports = Task;
+module.exports = {
+    Task
+};
