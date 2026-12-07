@@ -3,44 +3,80 @@ const jwt = require('jsonwebtoken');
 const { authConfig } = require("../config/server.config.js");
 const { getUserByEmail } = require("../repositories/user.repository.js");
 
-async function verifyToken(token , userId) {
+async function verifyToken(token) {
     try {
-        // Step 1 : Here , jwt.verify() takes token and secretKey , applies
-        // the decryption algo to get back the details of payload which 
-        // contains user details ( email , id )
+        /**
+         * Step 1 : Here , jwt.verify() takes token and secretKey , applies
+         * the decryption algo to get back the details of payload which 
+         * contains user details ( email , id )
+         */
 
         const userDetails = await jwt.verify(token , authConfig.secretKey);
 
-         console.log("user details are : " , userDetails);
+        console.log("JWT Payload details : " , userDetails);
+
+        /**
+         * If the provided JWT Token is not a valid token i.e., tampered or malformed then 
+         * we are going to throw an Unauthorized error
+         */
 
         if(!userDetails) {
-            throw new Error("Unauthorized error , Invalid JWT Token");
+            throw new Error("Authentication error , Invalid JWT Token");
         }
 
-        console.log("user details are : " , userDetails);
-
-        // Step 2 : Check whether the user email id exists in database or not .
-        // If yes , user is valid or else invalid user.
+        /**
+         * Step 2 : Check whether the user email id exists in database or not .
+         * If yes , user is valid or else invalid user.
+         */
 
         const user = await getUserByEmail(userDetails.email);
 
         console.log("user details from db : ", user);
 
+        /**
+         * If the email id doesn't exist in the users table , then the 
+         * user is not a valid user of the our platform . Hence , 
+         * throwing the error
+         */
+
         if(!user) {
-            throw new Error("Unauthorized error , Invalid JWT Token");
+            throw new Error("Authentication error , Invalid JWT Token");
         }
 
-        // Step 3 : For update and delete task , we need to ensure the user is the creator
-        // of the task , if yes we are allowing the user to update and delete the task or else
-        // user is not authorized to perform this operation.
+        /**
+         * Return the user object , if the user.id == userId i.e., user is the creator of the task
+         * hence they can delete or update the task.
+         */
 
-        console.log(userId)
+        return user;
+    } catch (error) {
+        console.log(error);
+    }
+}
 
-        if(userId && user.id != userId) {
+async function isAuthorized(id , userId) {
+
+    try {
+
+        /**
+         * Note : For update and delete task , we need to ensure the user is the creator
+         * of the task , if yes we are allowing the user to update and delete the task or else
+         * user is not authorized to perform this operation.
+         */
+
+        /**
+         * id -> user id from the users table
+         * userId -> userId field from the task table
+         * 
+         * If user.id matches with userId then the user is the creator of the task or else 
+         * user is not the creator of the task.
+         */
+        
+        if(id != userId) {
             throw new Error("Unauthorized error");
         }
 
-        return user;
+        return true;
     } catch (error) {
         console.log(error);
     }
@@ -49,13 +85,13 @@ async function verifyToken(token , userId) {
 async function createTaskService(taskDetails , token) {
     try {
 
-        const isValidToken = await verifyToken(token , null);
+        const isAuthenticated = await verifyToken(token);
 
-        if(!isValidToken) {
-            throw new Error("Unauthorized error");
+        if(!isAuthenticated) {
+            throw new Error("Authentication error");
         }
 
-        taskDetails.userId = isValidToken.id;
+        taskDetails.userId = isAuthenticated.id;
 
         const task = await createTask(taskDetails);
 
@@ -69,10 +105,10 @@ async function createTaskService(taskDetails , token) {
 async function getTasksService(token) {
     try {
 
-        const response = await verifyToken(token , null);
+        const isAuthenticated = await verifyToken(token);
 
-        if(!response) {
-            throw new Error("Unauthorized error");
+        if(!isAuthenticated) {
+            throw new Error("Authentication error");
         }
 
         const tasks = await getTasks();
@@ -86,10 +122,10 @@ async function getTasksService(token) {
 
 async function getTaskByIdService(token , id) {
     try {
-        const response = await verifyToken(token , null);
+        const isAuthenticated = await verifyToken(token);
 
-        if(!response) {
-            throw new Error("Unauthorized error");
+        if(!isAuthenticated) {
+            throw new Error("Authentication error");
         }
 
         const task = await getTaskById(id);
@@ -106,10 +142,16 @@ async function updateTaskByIdService(token , id , description) {
         const task = await getTaskById(id);
         const userId = task.userId;
 
-        const response = await verifyToken(token , userId);
+        const user = await verifyToken(token);
 
-        if(!response) {
-            throw new Error("Unauthorized error");
+        if(!user) {
+            throw new Error("Authentication error");
+        }
+
+        const isTaskCreator = await isAuthorized(user.id , userId);
+
+        if(!isTaskCreator) {
+            throw new Error("Unauthorized error , User is not the creator of the task");
         }
 
         const updatedTask = await updateTaskById(id , description);
@@ -125,10 +167,16 @@ async function deleteTaskByIdService(token , id) {
         const task = await getTaskById(id);
         const userId = task.userId;
 
-        const response = await verifyToken(token , userId);
+        const user = await verifyToken(token);
 
-        if(!response) {
-            throw new Error("Unauthorized error");
+        if(!user) {
+            throw new Error("Authentication error");
+        }
+
+        const isTaskCreator = await isAuthorized(user.id , userId);
+
+        if(!isTaskCreator) {
+            throw new Error("Unauthorized error , user is not the creator of the task");
         }
 
         const result = await deleteTaskById(id);
@@ -142,10 +190,10 @@ async function deleteTaskByIdService(token , id) {
 async function getTasksByFilterService(token , page , limit){
     try {
 
-        const isAuthenticated = await verifyToken(token , null);
+        const user = await verifyToken(token , null);
 
-        if(!isAuthenticated) {
-            throw new Error("Unauthorized error");
+        if(!user) {
+            throw new Error("Authentication error");
         }
 
         const tasks = await getTasksByFilter(page , limit);
