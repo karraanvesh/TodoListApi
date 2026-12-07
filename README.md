@@ -29,31 +29,44 @@
 
 `npm start`
 
-# Restful Api's
+# Restful Api Endpoints : 
 
 - signup : 
     - Endoint : http://localhost:3000/api/v1/user/signup
     - Request : POST
+    - Expectes name , email and password of the user in the request body
+    - Response : Returns the 200 OK , if the user is created successfully
 
 - signin :
     - Endoint : http://localhost:3000/api/v1/user/signin
     - Request : POST
+    - Expects email , password of the user in the request body
+    - Response : Returns a JWT Token , if the user is able to singin successfully
 
 - Create Task : 
     - Endoint : http://localhost:3000/api/v2/todos/
     - Request : POST
+    - Expects JWT Token in request headers and title , description of the task in request body
+    - Response : Returns 201 Created , if the task is created successfully
 
 - Get tasks by filter : 
     - Endoint : http://localhost:3000/api/v2/todos?page={page_number}&limit={number_of_tasks_to_be_fetched}
     - Request : GET
+    - Expects JWT Token in request headers and page , limit to be passed in the query params
+    - Response : Returns the tasks based on the page and limit (by implementing the pagination)
 
 - Delete task : 
     - Endoint : http://localhost:3000/api/v2/todos/{task_id}
     - Request : DELETE
+    - Expects JWT Token in request headers and the task_id in the Url params
+    - Response : Returns 204 No content , if the task is deleted successfully
 
 - Update task : 
     - Endoint : http://localhost:3000/api/v2/todos/{task_id}
     - Request : PATCH
+    - Expects : JWT Token in request headers and the task_id in the  Url params
+    - Response : Returns the updated task , if the task is updated successfully
+
 
 
 # DB Design
